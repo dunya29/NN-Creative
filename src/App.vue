@@ -1,11 +1,12 @@
 <script setup>
-	import { onBeforeMount, ref } from 'vue'
+	import { onBeforeMount } from 'vue'
 	import Header from './components/Header/Header.vue'
 	import { useAuthStore } from './store/auth'
 	import { useCommonStore } from './store/common'
 	import Preloader from './components/Common/Preloader.vue'
 	import { checkBrowser } from './functions/checkBrowser'
 	import simplebar from 'simplebar-vue'
+	import ServerError from './components/Common/ServerError.vue'
 	const storeAuth = useAuthStore()
 	const storeCommon = useCommonStore()
 	onBeforeMount(async () => {
@@ -33,5 +34,10 @@
 		<transition name="preloader-fade">
 			<Preloader v-if="!storeCommon.isMounted" />
 		</transition>
+		<Teleport to="body">
+			<transition name="fadeUp">
+				<ServerError v-if="storeCommon.isServerError" />
+			</transition>
+		</Teleport>
 	</simplebar>
 </template>

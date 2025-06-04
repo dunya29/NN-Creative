@@ -77,7 +77,7 @@
             & > * {
                 min-width: 109px;
                 &:first-child {
-                    margin: 0 4px 0 var(--container-offset);
+                    margin: 0 4px 0 var(--container-offset)!important;
                 }
                 &:last-child {
                     margin: 0 var(--container-offset) 0 4px;

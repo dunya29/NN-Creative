@@ -14,7 +14,7 @@
     display: flex;
     align-items: center;
     border-radius: 20px;
-    background: var(--primary-bg-color);
+    background-color: var(--primary-bg-color);
     position: fixed;
     right: var(--container-offset);
     top: 20px;
@@ -26,19 +26,55 @@
     pointer-events: none;
     &__txt {
         font-weight: 500;
+        align-self: center;
     }
     &.maintenance {
         display: grid;
         grid-template-columns: auto 1fr;
         gap: 16px;
         align-items: start;
-        svg {
-            fill: red;
+        &:before {
+            content: "";
+            display: block;
             width: 12px;
             height: 48px;
+            background:
+                url(../images/icons/point-red.svg) center/contain,
+                no-repeat;
         }
-        .js-lbl__text {
-            align-self: center;
+    }
+    &.draft-save {
+        padding: 15px 20px;
+        background: rgba(var(--primary-bg-color-rgb), 0.5);
+        transform: translate3d(0, 0, 0);
+        backdrop-filter: blur(10px);
+    }
+    &.error-noty {
+        padding: 15px 35px 15px 15px;
+        border-radius: 0;
+        background-color: var(--error-color);
+        left: var(--container-offset);
+        right: auto;
+        top: auto;
+        bottom: 20px;
+        max-width: 280px;
+        h4 {
+            margin-bottom: 4px;
+        }
+        .js-lbl__txt {
+            color: var(--white);
+        }
+        &:before {
+            content: "";
+            display: block;
+            width: 12px;
+            height: 30px;
+            background:
+                url(../images/icons/point-white.svg) center / contain,
+                no-repeat;
+            position: absolute;
+            right: 15px;
+            top: 15px;
         }
     }
     @media (min-width: vars.$bp4) {
@@ -47,6 +83,7 @@
         }
     }
 }
+
 .modal {
     position: fixed;
     top: 0;
@@ -310,5 +347,33 @@
 .error-mod {
     h2 {
         color: var(--error-color);
+    }
+    &__det {
+        margin-bottom: 24px;
+        .text-btn {
+            font-size: 16px;
+            svg {
+                fill: none;
+                stroke: var(--primary-color);
+                width: 24px;
+                height: 24px;
+            }
+            &:hover {
+                svg {
+                    stroke: var(primary-color-hover);
+                }
+            }
+            &:hover {
+                svg {
+                    stroke: var(primary-color-active);
+                }
+            }
+        }
+        p {
+            font-size: 14px;
+            font-weight: 600;
+            padding-left: 10px;
+            margin-top: 4px;
+        }
     }
 }

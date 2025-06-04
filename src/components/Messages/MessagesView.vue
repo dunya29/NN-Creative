@@ -48,8 +48,9 @@
 		<div class="messages__items" v-else>
 			<div class="custom-scroll" ref="scrollItemsRef">
 				<div :class="['item-message', Number(item['user_id']) === Number(senderId) ? 'is-out' : 'is-in']" v-for="(item,idx) in messages" :key="idx">
-					<div class="item-message__date">{{formatUTCDate(item.timestamp)}}</div>
+					<div class="item-message__name" v-if="item.username">{{item.username}}</div>
 					<p>{{item.text}}</p>
+					<div class="item-message__date">{{formatUTCDate(item.timestamp)}}</div>
 				</div>
 			</div>
 		</div>

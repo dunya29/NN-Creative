@@ -102,7 +102,7 @@
     &.is-in {
         border: 1px solid var(--primary-border-color);
         background: var(--white);
-        .item-message__date {
+        .item-message__date, .item-message__name {
             color: var(--primary-color-pastel);
         }
     }
@@ -113,44 +113,46 @@
         p {
             color: var(--white);
         }
-        .item-message__date {
+        .item-message__date, .item-message__name {
             color: rgba(var(--primary-bg-color-rgb), 0.7);
         }
     }
-    p {
+    p, &__name {
         font-size: 14px;
         font-weight: 500;
+    }
+    &__name {
+        margin-bottom: 8px;
     }
     &__date {
         font-size: 12px;
         font-weight: 500;
-        margin-bottom: 8px;
+        margin-top: 8px;
+        text-align: right;
     }
     @media (max-width: vars.$bp4) {
         width: calc(100% - 30px);
     }
 }
 .project-chat {
-    @media (max-width: vars.$bp4) {
-        &__btn {
-            position: relative;
+    &__btn {
+        position: relative;
+        &:before {
+            content: "";
+            display: block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--error-color);
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            opacity: 0;
+            transition: all 0.3s linear;
+        }
+        &.unread {
             &:before {
-                content: "";
-                display: block;
-                width: 8px;
-                height: 8px;
-                border-radius: 50%;
-                background: var(--error-color);
-                position: absolute;
-                top: 4px;
-                right: 4px;
-                opacity: 0;
-                transition: all 0.3s linear;
-            }
-            &.unread {
-                &:before {
-                    opacity: 1;
-                }
+                opacity: 1;
             }
         }
     }

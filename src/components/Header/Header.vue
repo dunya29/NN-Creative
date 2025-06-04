@@ -5,6 +5,7 @@
 	import { onMounted, onUnmounted, ref } from 'vue'
 	import { scrollPos } from '@/functions/scroll'
 	import Notifications from '../Notifications/Notifications.vue'
+	import { BASE_URL } from '@/api/api'
 	const router = useRouter()
 	const storeAuth = useAuthStore()
 	const header = ref(null)
@@ -34,7 +35,7 @@
 	}
 	const logOut = () => {
 		storeAuth.logOutOnClick()
-		router.push("/login")
+		router.push('/login')
 	}
 	onMounted(async () => {
 		if (document.querySelector('.page-scroll .simplebar-content-wrapper')) {
@@ -52,7 +53,7 @@
 	})
 </script>
 <template>
-	<header :class="['header fixed-block', isHeaderScrolled && 'scroll', isHeaderHidden && 'unshow']" ref="header">
+	<header :class="['header fixed-block', isHeaderScrolled && 'scroll', isHeaderHidden && 'unshow', BASE_URL === 'https://back.ufiles.ru/api' && 'test']" ref="header">
 		<div class="container">
 			<div class="header__inner">
 				<div class="header__left">
@@ -84,7 +85,7 @@
 					</nav>
 				</div>
 				<div class="header__right">
-					<!-- <Notifications v-if="['user', 'manager'].includes(storeAuth.userData.userRole)" :isHeaderHidden="isHeaderHidden" /> -->
+					<Notifications v-if="['user', 'manager'].includes(storeAuth.userData.userRole)" :isHeaderHidden="isHeaderHidden" />
 					<div class="user-btn">
 						<RouterLink to="/account" class="user-btn__top">
 							<User />

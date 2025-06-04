@@ -8,7 +8,8 @@ export const useCommonStore = defineStore('common', {
         statusArr: [],
         directionArr: [],
         granteeArr: [],
-        isNotyClicked: false
+        isNotyClicked: false,
+        isServerError: false
     }),
     actions: {
         showHeader() {
@@ -40,6 +41,12 @@ export const useCommonStore = defineStore('common', {
         },
         notyOnSeen() {
             this.isNotyClicked = false
+        },
+        checkServerError(status) {
+            this.isServerError = String(status).startsWith('5') ? true : false
+        },
+        unShowServerError() {
+            this.isServerError = false
         }
     }
 })

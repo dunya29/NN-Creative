@@ -16,13 +16,14 @@
 	const messages = ref([])
 	const unReadMessages = ref([])
 	const messagesRef = ref(null)
-	let messageInterval
-	const getMessages = async () => {
-		clearInterval(messageInterval)
+	const getMessages = async (no_sleep = false) => {
+		let params = {}
+		params['project_id'] = props.projectId
+		if (no_sleep) {
+			params['no_sleep'] = true
+		}
 		try {
-			const { data } = await messagesApi.getItems({
-				project_id: props.projectId,
-			})
+			const { data } = await messagesApi.getItems({...params})
 			messages.value = [...data]
 			unReadMessages.value = messages.value.filter(
 				item =>
@@ -31,14 +32,10 @@
 			)
 		} catch (err) {
 			console.log(err)
-		} finally {
-			messageInterval = setInterval(() => {
-				getMessages()
-			}, 60000)
-		} 
+		}
 	}
 	const onRead = async () => {
-		await getMessages()
+		await getMessages("no_sleep")
 		try {
 			if (unReadMessages.value.length > 0) {
 				let isReadArr = unReadMessages.value.map(item => ({
@@ -52,7 +49,7 @@
 						isReadArr,
 					},
 				})
-				await getMessages()
+				await getMessages("no_sleep")
 			}
 		} catch (err) {
 			console.log(err)
@@ -69,7 +66,7 @@
 				},
 			}
 			await messagesApi.postItem(messageObj)
-			await getMessages()
+			await getMessages("no_sleep")
 			onSuccess()
 		} catch (err) {
 			console.log(err)
@@ -87,22 +84,21 @@
 		}
 	}
 	onMounted(() => {
-		getMessages()
-		/* if (storeCommon.isNotyClicked) {
+		getMessages("no_sleep")
+		if (storeCommon.isNotyClicked) {
 			emit('setChat', true)
 			storeCommon.notyOnSeen()
-		} */
+		}
 		window.addEventListener('click', handleClickOutside)
 	})
 	onUnmounted(() => {
-		clearInterval(messageInterval)
 		window.removeEventListener('click', handleClickOutside)
 	})
 </script>
 <template>
 	<div class="project-chat" ref="messagesRef">
 		<button :class="['btn stroke-btn project-chat__btn btn--icon', unReadMessages.length > 0 && 'unread']" @click="() => emit('setChat', !showChat)">
-			<span>Чат{{ unReadMessages.length ? unReadMessages.length > 99 ? ' 99+' : ` (${unReadMessages.length})` : ''}}</span>
+			<span>Чат{{ messages.length ? messages.length > 99 ? ' 99+' : ` (${messages.length})` : ''}}</span>
 			<Chat />
 		</button>
 		<transition name="fadeUp">

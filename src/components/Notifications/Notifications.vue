@@ -1,6 +1,6 @@
 <script setup>
 	import { onMounted, onUnmounted, ref, watch } from 'vue'
-	import { RouterLink } from 'vue-router'
+	import { RouterLink, useRoute } from 'vue-router'
 	import NotificationsIcon from '../Icons/NotificationsIcon.vue'
 	import NotificationCard from './NotificationCard.vue'
 	import { notificationsApi } from '@/api/api'
@@ -8,23 +8,18 @@
 	const props = defineProps({
 		isHeaderHidden: Boolean,
 	})
+	const route = useRoute()
 	const showNotifications = ref(false)
 	const readNotifications = ref([])
 	const unReadNotifications = ref([])
 	const notificationsRef = ref(null)
-	let notificationsInterval
 	const getNotifications = async () => {
-		clearInterval(notificationsInterval)
 		try {
 			const { data } = await notificationsApi.getItems()
 			readNotifications.value = [...data.items].filter(item => item.isRead)
 			unReadNotifications.value = [...data.items].filter(item => !item.isRead)
 		} catch (err) {
 			console.log(err)
-		} finally {
-			notificationsInterval = setInterval(() => {
-				getNotifications()
-			}, 60000)
 		}
 	}
 	const onRead = async id => {
@@ -53,13 +48,16 @@
 	})
 	onUnmounted(() => {
 		window.removeEventListener('click', handleClickOutside)
-		clearInterval(notificationsInterval)
 	})
 	watch(
 		() => props.isHeaderHidden,
 		() => {
 			showNotifications.value = false
 		}
+	)
+	watch(
+		() => route.name,
+		() => getNotifications()
 	)
 </script>
 <template>

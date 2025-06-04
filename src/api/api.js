@@ -1,5 +1,6 @@
+
 import axios from "axios"
-const BASE_URL = 'https://ca8050220545a78d.mokky.dev'//'https://back.nn-creative.ru.ru/api'
+export const BASE_URL = import.meta.env.VITE_API_URL
 export const TOKEN_KEY = "creative-jwt-token"
 export const FILE_UPLOAD_URL = BASE_URL + '/tmp-files'
 const instance = axios.create({
@@ -183,7 +184,6 @@ export const messagesApi = {
 }
 export const notificationsApi = {
     getItems(params = false) {   
-        console.log(params)     
         return params ? instance.get('notifications', { params }) : instance.get('notifications')
     },
     editItem( id, data) {

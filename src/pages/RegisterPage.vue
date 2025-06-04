@@ -13,10 +13,14 @@
 	import ArrTop from '@/components/Icons/ArrTop.vue'
 	import ArrBottom from '@/components/Icons/ArrBottom.vue'
 	import { useProjectModule } from '@/module/projectModule'
+	import Download from '@/components/Icons/Download.vue'
+	import { useCommonStore } from '@/store/common'
+	const storeCommon = useCommonStore()
 	const router = useRouter()
 	const registerItems = ref([])
 	const totalCount = ref(null)
 	const loading = ref(false)
+	const registerTable = ref(null)
 	const fetchItems = async () => {
 		try {
 			loading.value = true
@@ -30,6 +34,7 @@
 			}
 		} catch (err) {
 			console.log(err)
+			storeCommon.checkServerError(err.status)
 		} finally {
 			setTimeout(() => {
 				loading.value = false
@@ -63,11 +68,44 @@
 			reset()
 		} catch (err) {
 			console.log(err)
+			storeCommon.checkServerError(err.status)
 		} finally {
 			callback()
 		}
 	}
-
+	function downloadTable(filename = 'register-table') {
+		const table = registerTable.value
+		let csv = []
+		let rows = []
+		rows.push(table.querySelector('thead tr'))
+		rows.push(...table.querySelectorAll('tbody tr'))
+		console.log(rows)
+		for (let i = 0; i < rows.length; i++) {
+			const row = []
+			const cols = rows[i].querySelectorAll('td, th')
+			for (let j = 0; j < cols.length; j++) {
+				let data = cols[j].innerText.replace(/,/g, ' ').replace(/"/g, '""')
+				row.push('"' + data + '"')
+			}
+			csv.push(row.join(','))
+		}
+		downloadFile(csv.join('\n'), filename + '.csv', 'text/csv')
+	}
+	function downloadFile(data, filename, type) {
+		const blob = new Blob([data], { type: type })
+		if (window.navigator.msSaveOrOpenBlob) {
+			// IE
+			window.navigator.msSaveOrOpenBlob(blob, filename)
+		} else {
+			const a = document.createElement('a')
+			a.href = URL.createObjectURL(blob)
+			a.download = filename
+			document.body.appendChild(a)
+			a.click()
+			document.body.removeChild(a)
+			URL.revokeObjectURL(a.href)
+		}
+	}
 	onBeforeMount(() => {
 		useProjectModule()
 	})
@@ -79,6 +117,9 @@
 			<div class="container">
 				<div class="sec-top">
 					<h1>Реестр</h1>
+					<!-- <button class="btn main-btn" v-if="registerItems.length" @click="() => downloadTable()"><span>Скачать</span>
+						<Download />
+					</button> -->
 				</div>
 				<div v-if="isMounted && !locationSearch && totalCount === 0" class="register-p__empty">
 					<p>Проектов не найдено</p>
@@ -86,7 +127,7 @@
 				<div class="register-p__wrapper" v-else>
 					<div v-if="totalCount === null || loading" class="page-loading loading"></div>
 					<simplebar v-else class="table-block table-block-register">
-						<table>
+						<table ref="registerTable">
 							<thead>
 								<tr>
 									<td class="center pointer item-order" @click="setOrder('id')">
@@ -104,10 +145,10 @@
 										</span>
 									</td>
 									<td class="center">
-										Дата<br>Модерации
+										Дата Модерации
 									</td>
 									<td class="center">
-										Сроки<br>доработки
+										Сроки доработки
 									</td>
 									<td class="pointer item-order" @click="setOrder('status')">
 										<span>Статус</span>
@@ -145,8 +186,8 @@
 										</span>
 									</td>
 									<td>Телефон</td>
-									<td class="center">Рассмотрен<br>ЭК</td>
-									<td class="center">Рассмотрен<br>РГ</td>
+									<td class="center">Рассмотрен ЭК</td>
+									<td class="center">Рассмотрен РГ</td>
 									<td>Комментарий</td>
 								</tr>
 								<tr>
@@ -155,8 +196,8 @@
 									</td>
 									<td>
 										<RadioDropdown v-if="filterWavesArr.length > 1" :items="filterWavesArr" :selected="filters.wave" @onChange="waveOnChange" :isMobModal="true" title="Волна">
-										<span :class="filters.wave && 'selected'">{{ filters.wave ? filterWavesArr.find(item => item.value === filters.wave).name : "Фильтр" }}</span>
-									</RadioDropdown>
+											<span :class="filters.wave && 'selected'">{{ filters.wave ? filterWavesArr.find(item => item.value === filters.wave).name : "Фильтр" }}</span>
+										</RadioDropdown>
 									</td>
 									<td></td>
 									<td></td>

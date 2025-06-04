@@ -12,6 +12,9 @@
             transform: translateY(-100%);
         }
     }
+    &.test {
+        background: red;
+    }
     &__inner {
         padding: 16px 0;
         display: flex;

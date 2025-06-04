@@ -9,7 +9,9 @@
 	import Plus from '@/components/Icons/Plus.vue'
 	import { useAuthStore } from '@/store/auth'
 	import PageWrap from '@/components/PageWrap.vue'
+	import { useCommonStore } from '@/store/common'
 	const storeAuth = useAuthStore()
+	const storeCommon = useCommonStore()
 	const videoItems = ref([])
 	const docItems = ref([])
 	const videoList = ref(videoItems.value)
@@ -49,7 +51,10 @@
 				)
 			} else {
 				changedItemsArr = [...items.slice(newIndex, oldIndex)].map(
-					item => ({ id: item.id, params: { orderId: Number(item.orderId) + 1 } })
+					item => ({
+						id: item.id,
+						params: { orderId: Number(item.orderId) + 1 },
+					})
 				)
 			}
 			sortDocs(thisItem, changedItemsArr, api)
@@ -68,6 +73,7 @@
 			videoItemsCount.value = videoItems.value.length
 		} catch (err) {
 			console.log(err)
+			storeCommon.checkServerError(err.status)
 		}
 	}
 	const addVideo = async (data, reset, callback) => {
@@ -77,6 +83,7 @@
 			reset()
 		} catch (err) {
 			console.log(err)
+			storeCommon.checkServerError(err.status)
 		} finally {
 			callback()
 		}
@@ -87,6 +94,7 @@
 			fetchVideo()
 		} catch (err) {
 			console.log(err)
+			storeCommon.checkServerError(err.status)
 		} finally {
 			callback()
 		}
@@ -98,6 +106,7 @@
 			docItemsCount.value = docItems.value.length
 		} catch (err) {
 			console.log(err)
+			storeCommon.checkServerError(err.status)
 		}
 	}
 	const addDoc = async (data, reset, callback) => {
@@ -107,6 +116,7 @@
 			reset()
 		} catch (err) {
 			console.log(err)
+			storeCommon.checkServerError(err.status)
 		} finally {
 			callback()
 		}
@@ -117,21 +127,26 @@
 			fetchDocs()
 		} catch (err) {
 			console.log(err)
+			storeCommon.checkServerError(err.status)
 		} finally {
 			callback()
 		}
 	}
 	const sortDocs = async (thisItem, changedItemsArr, api) => {
-		let orderArr = [{id:thisItem.id, orderId: thisItem.orderId}, ...changedItemsArr.map(item => ({id: item.id, ...item.params}))]
+		let orderArr = [
+			{ id: thisItem.id, orderId: thisItem.orderId },
+			...changedItemsArr.map(item => ({ id: item.id, ...item.params })),
+		]
 		try {
-			await api.sort({order: JSON.stringify(orderArr)})
+			await api.sort({ order: JSON.stringify(orderArr) })
 			if (api === docsVideoApi) {
 				fetchVideo()
 			} else if (api === docsApi) {
 				fetchDocs()
-			}		
-		} catch(err) {
+			}
+		} catch (err) {
 			console.log(err)
+			storeCommon.checkServerError(err.status)
 		}
 	}
 	onBeforeMount(() => {

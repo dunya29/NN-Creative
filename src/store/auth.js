@@ -19,7 +19,7 @@ export const useAuthStore = defineStore('auth', {
     }),
     actions: {
         auth(params) {
-            localStorage.setItem(TOKEN_KEY, params.token)
+            localStorage.setItem(TOKEN_KEY, params.token + ":" + params.data.id)
             this.logInSuccess(params.data)
         },
         logInSuccess(params) {

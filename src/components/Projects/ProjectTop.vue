@@ -25,6 +25,8 @@
 	import Edit from '../Icons/Edit.vue'
 	import Star from '../Icons/Star.vue'
 	import ErrorMod from '../Modals/ErrorMod.vue'
+	import { useRoute } from 'vue-router'
+	import Noty from '../Common/Noty.vue'
 	const props = defineProps({
 		id: Number,
 		projectItem: Object,
@@ -33,6 +35,7 @@
 		projectForm: null | Object,
 		archiveExpertRates: Array,
 	})
+	const route = useRoute()
 	const storeAuth = useAuthStore()
 	const storeCommon = useCommonStore()
 	const { formatDateValue } = useDateModule()
@@ -44,6 +47,10 @@
 	}
 	const showChat = ref(false)
 	const errorMod = ref(false)
+	const errorObj = ref({
+		status: '',
+		message: '',
+	})
 	const editAllowStatus = ['1', '2', '9']
 	const loadingDraft = ref(false)
 	const loadingModerate = ref(false)
@@ -73,7 +80,17 @@
 	const projectTopRef = ref(null)
 	const isHeaderScrolled = ref(false)
 	const isHeaderHidden = ref(false)
+	const autoDraftSave = ref(false)
+	const autoDraftSaveTxt = ref('Автоматическое сохранение')
+	const newProjectId = ref(null)
 	let lastScroll = 0
+	const onAutoSave = ref(false)
+	let autoSaveTimeout
+	const setErrorObj = (err = false) => {
+		errorObj.value.status = err && err.status ? err.status : ''
+		errorObj.value.message =
+			err && err.response.data.errors ? err.response.data.errors : ''
+	}
 	function modHeaderShow() {
 		if (props.tabs) {
 			if (modalScrollPos() > 1) {
@@ -83,8 +100,10 @@
 					modalScrollPos() > 50 &&
 					!isHeaderHidden.value
 				) {
-					isHeaderHidden.value = true
 					setChat(false)
+					if (props.tabs !== 'edit' || errorsTotal.value === 0) {
+						isHeaderHidden.value = true
+					}
 				} else if (modalScrollPos() < lastScroll && isHeaderHidden.value) {
 					isHeaderHidden.value = false
 				}
@@ -101,8 +120,10 @@
 					scrollPos() > 50 &&
 					!isHeaderHidden.value
 				) {
-					isHeaderHidden.value = true
 					setChat(false)
+					if (errorsTotal.value === 0) {
+						isHeaderHidden.value = true
+					}
 				} else if (scrollPos() < lastScroll && isHeaderHidden.value) {
 					isHeaderHidden.value = false
 				}
@@ -157,7 +178,15 @@
 				})
 		}
 	}
+	const setAutoSaveTime = () => {
+		const date = new Date()
+		const hours = date.getHours() < 10 ? '0' + date.getHours() : date.getHours()
+		const minutes =
+			date.getMinutes() < 10 ? '0' + date.getMinutes() : date.getMinutes()
+		autoDraftSaveTxt.value = `Автоматическое сохранение в ${hours}:${minutes}`
+	}
 	const setProject = async action => {
+		onAutoSave.value = true
 		let obj = {}
 		props.fields[0].forEach(item => {
 			switch (item.translitName) {
@@ -185,7 +214,7 @@
 					obj[item.translitName] = item.value
 			}
 		})
-		if (action === 'draft') {
+		if (action === 'draft' || action === 'autoDraft') {
 			obj.status = '9'
 			loadingDraft.value = true
 		} else {
@@ -204,9 +233,9 @@
 				loadingSave.value = true
 			} else {
 				loadingModerate.value = true
-			}			
+			}
 		}
-		if (!props.id) {
+		if (!props.id && !newProjectId.value) {
 			obj.user_id = storeAuth.userData.id
 			obj.author = storeAuth.userData.name
 			obj.year = new Date().getFullYear()
@@ -217,32 +246,46 @@
 			obj.deadline = ''
 		}
 		try {
-			if (!props.id) {
-				await projectsApi.postItem(
+			if (!props.id && !newProjectId.value) {
+				const { data } = await projectsApi.postItem(
 					obj,
 					storeAuth.userData.userRole,
 					storeAuth.userData.id
 				)
-				onClose()
+				if (action !== 'autoDraft') {
+					onClose()
+				} else {
+					newProjectId.value = data.id
+					setAutoSaveTime()
+					autoDraftSave.value = true
+				}
 			} else {
 				await projectsApi.editItem(
-					props.id,
+					props.id || newProjectId.value,
 					obj,
 					storeAuth.userData.userRole,
 					storeAuth.userData.id
 				)
-				onClose()
+				if (action !== 'autoDraft') {
+					onClose()
+				} else {
+					setAutoSaveTime()
+					autoDraftSave.value = true
+				}
 			}
 		} catch (err) {
 			console.log(err)
 			errorMod.value = true
+			setErrorObj(err)
 		} finally {
 			loadingDraft.value = false
 			loadingModerate.value = false
 			loadingSave.value = false
+			onAutoSave.value = false
 		}
 	}
 	const onModerate = async action => {
+		clearTimeout(autoSaveTimeout)
 		if (action === 'moderate' || storeAuth.userData.userRole === 'manager') {
 			props.projectForm.onModerate()
 			await nextTick()
@@ -258,6 +301,7 @@
 		}
 	}
 	const onDraft = async () => {
+		clearTimeout(autoSaveTimeout)
 		props.projectForm.onDraft()
 		await nextTick()
 		if (errorsTotal.value === 0) {
@@ -282,6 +326,7 @@
 		} catch (err) {
 			console.log(err)
 			errorMod.value = true
+			setErrorObj(err)
 		} finally {
 			delLoading.value = false
 		}
@@ -309,6 +354,7 @@
 				() => {
 					statusChangeLoading.value = false
 					errorMod.value = true
+					setErrorObj()
 				}
 			)
 		}
@@ -325,6 +371,7 @@
 			() => {
 				statusChangeLoading.value = false
 				errorMod.value = true
+				setErrorObj()
 			}
 		)
 	}
@@ -346,6 +393,32 @@
 			}
 		}
 	}
+	function hasAnyFieldWithValue(fields) {
+		for (const group of fields) {
+			for (const field of group) {
+				if (
+					!['radio', 'select'].includes(field.type) &&
+					(field.value > 0 || field.value.length > 0)
+				) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	const setAutoSave = () => {
+		clearTimeout(autoSaveTimeout)
+		if (
+			(!props.id || props.tabs === 'edit') &&
+			!onAutoSave.value &&
+			storeAuth.userData.userRole === 'user' &&
+			(newProjectId.value || hasAnyFieldWithValue(props.fields))
+		) {
+			autoSaveTimeout = setTimeout(() => {
+				setProject('autoDraft')
+			}, 60000)
+		}
+	}
 	onMounted(() => {
 		if (
 			props.tabs &&
@@ -364,6 +437,7 @@
 		}
 	})
 	onUnmounted(() => {
+		clearTimeout(autoSaveTimeout)
 		if (
 			props.tabs &&
 			document.querySelector('.project-mod .simplebar-content-wrapper')
@@ -387,6 +461,11 @@
 				newStatus.value = props.projectItem.status
 			}
 		},
+		{ deep: true }
+	)
+	watch(
+		() => props.fields,
+		() => setAutoSave(),
 		{ deep: true }
 	)
 </script> 
@@ -426,7 +505,7 @@
 						<span>Сохранить</span>
 						<Save />
 					</button>
-					<!-- <Messages v-if="tabs === 'view' && ['user', 'manager'].includes(storeAuth.userData.userRole) && projectItem.status && projectItem.status !== '9'" :projectId="id" :showChat="showChat" @setChat="setChat" /> -->
+					<Messages v-if="tabs === 'view' && ['user', 'manager'].includes(storeAuth.userData.userRole) && projectItem.status && projectItem.status !== '9'" :projectId="id" :showChat="showChat" @setChat="setChat" />
 					<button class="btn stroke-btn btn--icon" @click="() => closeBtnOnClick()">
 						<span>Закрыть</span>
 						<Close />
@@ -459,7 +538,12 @@
 				</Teleport>
 				<Teleport to="body">
 					<transition name="fadeUp">
-						<ErrorMod v-if="errorMod" @closeModal="()=>errorMod = false" />
+						<ErrorMod v-if="errorMod" @closeModal="()=>errorMod = false" :errorObj="errorObj" />
+					</transition>
+				</Teleport>
+				<Teleport to="body">
+					<transition name="fadeUp">
+						<Noty v-if="autoDraftSave" v-model="autoDraftSave" :txt="autoDraftSaveTxt" :duration="5000" class="draft-save" />
 					</transition>
 				</Teleport>
 			</div>

@@ -31,7 +31,7 @@
 		</td>
 		<td>{{ data.author }}</td>
 		<td class="center">{{ String(data.sum).replace(/\B(?=(\d{3})+(?!\d))/g, " ").trim() }}</td>
-		<td class="center">{{ data.phone }}</td>
+		<td class="center">{{ data['contact_phone'] && data['contact_phone']}}</td>
 		<td class="center">{{ booleanArr.find(el => el.value === data.isExpertSeen).name }}</td>
 		<td class="center">{{ booleanArr.find(el => el.value === data.isWgSeen).name }}</td>
 		<td class="page-icons">

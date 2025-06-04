@@ -14,9 +14,11 @@
 	import ArrTop from '../Icons/ArrTop.vue'
 	import ArrBottom from '../Icons/ArrBottom.vue'
 	import { useProjectModule } from '@/module/projectModule'
+	import { useCommonStore } from '@/store/common'
 	const route = useRoute()
 	const router = useRouter()
 	const storeAuth = useAuthStore()
+	const storeCommon = useCommonStore()
 	const projects = ref([])
 	const totalCount = ref(null)
 	const projectId = ref(null)
@@ -65,6 +67,7 @@
 				}
 			} catch (err) {
 				console.log(err)
+				storeCommon.checkServerError(err.status)
 			} finally {
 				setTimeout(() => {
 					loading.value = false

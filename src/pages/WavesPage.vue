@@ -8,6 +8,8 @@
 	import SuccessMod from '@/components/Modals/SuccessMod.vue'
 	import PageWrap from '@/components/PageWrap.vue'
 	import WavesCard from '@/components/Waves/WavesCard.vue'
+	import { useCommonStore } from '@/store/common'
+	const storeCommon = useCommonStore()
 	const waves = ref([])
 	const success = ref(false)
 	const successTitle = ref('')
@@ -19,6 +21,7 @@
 			waves.value = [...data]
 		} catch (err) {
 			console.log(err)
+			storeCommon.checkServerError(err.status)
 		}
 	}
 	const addWaveModal = ref(false)
@@ -43,6 +46,7 @@
 			fetchItems()
 		} catch (err) {
 			console.log(err)
+			storeCommon.checkServerError(err.status)
 		} finally {
 			callback()
 		}
@@ -53,6 +57,7 @@
 			fetchItems()
 		} catch (err) {
 			console.log(err)
+			storeCommon.checkServerError(err.status)
 		} finally {
 			callback()
 		}
