@@ -279,7 +279,7 @@
 		</label>
 		<div class="file-form__items" v-if="filesItems.length">
 			<div class="h6" v-if="filesItems.length > 1">Загруженные файлы:</div>
-			<div class="file-form__item" v-for="(item,idx) in filesItems" :key="idx">
+			<div :class="['file-form__item', filesField.progressValue[idx] >= 100 ? 'loaded' : '']" v-for="(item,idx) in filesItems" :key="idx">
 				<div class="file-form__name">{{item.name}}</div>
 				<div class="file-form__size" v-if="item.size">{{Math.ceil(item.size / 1024 / 1024 * 100)/100}} Mb</div>
 				<div class="file-form__del" @click="() => delFile(idx)">

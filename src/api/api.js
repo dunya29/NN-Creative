@@ -1,8 +1,8 @@
 
 import axios from "axios"
 export const BASE_URL = import.meta.env.VITE_API_URL
+export const FILE_UPLOAD_URL = import.meta.env.VITE_API_UPLOAD_URL
 export const TOKEN_KEY = "creative-jwt-token"
-export const FILE_UPLOAD_URL = BASE_URL + '/tmp-files'
 const instance = axios.create({
     baseURL: BASE_URL
 })
@@ -43,7 +43,7 @@ export const authApi = {
         return instance.post('auth', { email, password })
     },
     disableUser(email) {
-        return instance.post('block', { email })
+        return instance.post('user-block', { email })
     },
     authMe(token) {
         return instance.get('auth_me', {
@@ -53,10 +53,10 @@ export const authApi = {
         })
     },
     forgotPassword(email) {
-        return instance.post('password/reset', { email })
+        return instance.post('password-reset', { email })
     },
     recoveryPassword(token, password) {
-        return instance.post('password/update', { token, password })
+        return instance.post('password-update', { token, password })
     },
     emailVerify(email) {
         return instance.post('user-verify', { email })
@@ -77,10 +77,10 @@ export const projectsApi = {
         switch (role) {
             case 'user':
                 /*    path = 'user-projects /' + userId + (allProjects ? '?_select=id,imageURL,title,status' : '') */
-                path = 'user-projects' + (allProjects ? '?_select=id,imageURL,title,status,deadline' : '')
+                path = 'user-projects-2' + (allProjects ? '?_select=id,imageURL,title,status,deadline' : '')
                 break
             case 'expert':
-                path = 'experts-projects' + (allProjects ? '?_select=id,imageURL,title,wave,direction,point' : '')
+                path = 'user-projects-2' + (allProjects ? '?_select=id,imageURL,title,wave,direction,point' : '')
                 break
             case 'expertSpecComp':
                 path = 'spec-experts-projects' + (allProjects ? '?_select=id,imageURL,title,wave,direction,point' : '')
@@ -89,7 +89,7 @@ export const projectsApi = {
                 path = 'wg-projects' + (allProjects ? '?_select=id,imageURL,title' : '')
                 break
             case 'manager':
-                path = 'manager-projects' + (allProjects ? '?_select=id,imageURL,title,wave,point,status' : '')
+                path = 'user-projects-2' + (allProjects ? '?_select=id,imageURL,title,wave,point,status' : '')
                 break
         }
         return path
@@ -120,10 +120,13 @@ export const projectsApi = {
         }
     },
     changeStatus(id, data) {
-        return instance.patch('manager-projects/' + id, data)
+        return instance.patch('projects-status/' + id, data)
     },
     delItem(id, role, userId) {
         return instance.delete('manager-projects/' + id)
+    },
+    getReferences() {
+        return instance.get('projects-references?sortBy=-id')
     }
 }
 export const registerApi = {
@@ -183,7 +186,7 @@ export const messagesApi = {
     }
 }
 export const notificationsApi = {
-    getItems(params = false) {   
+    getItems(params = false) {
         return params ? instance.get('notifications', { params }) : instance.get('notifications')
     },
     editItem( id, data) {

@@ -10,12 +10,11 @@
 		userRole: String,
 	})
 	const storeCommon = useCommonStore()
-	const projectFields = projectFieldsArr.filter(
-		item => item.translitName != 'title'
-	)
-	const projectFileFields = [
-		...projectFieldsArr.filter(item => item.type === 'file'),
-	]
+	const projectFields = computed(() => {
+		let arr = [...projectFieldsArr].filter(item => item.translitName != 'title')
+		return arr
+	})
+	const projectFileFields = computed(() => [...projectFields.value.filter(item => ['mixed', 'file'].includes(item.type))])
 	const granteeFields = computed(() =>
 		projectGranteeFieldsArr.find(
 			item =>
@@ -29,10 +28,11 @@
 				item => item.type === 'granteeFile'
 			)
 			let allFiles = []
-			projectFileFields.forEach(item => {
-				if (props.projectItem[item.translitName].length > 0) {
+			projectFileFields.value.forEach(item => {
+				let files = item.type === 'mixed' ? props.projectItem[item.translitName].files : props.projectItem[item.translitName]
+				if (files.length > 0) {
 					allFiles.push({
-						files: props.projectItem[item.translitName],
+						files,
 						paramName: item.translitName,
 						name: item.name,
 					})
@@ -52,8 +52,13 @@
 			return []
 		}
 	})
-	const downloadFiles = paramName => {
-		props.projectItem[paramName].forEach((el, idx) =>
+	const filesCount = (item) => {
+		const files = item.type === 'mixed' ? props.projectItem[item.translitName].files : props.projectItem[item.translitName]
+		return files.length
+	}
+	const downloadFiles = (paramName, type = false) => {
+		const files = type === 'mixed' ? props.projectItem[paramName].files : props.projectItem[paramName]
+		files.forEach((el, idx) =>
 			getMediaURL(props.projectItem.id, paramName, idx + 1, el.name)
 		)
 	}
@@ -86,7 +91,7 @@
 		<section class="mb-60 project-p__sec">
 			<div class="sec-top">
 				<h2 class="h1">{{ projectItem.title }}</h2>
-				<button class="btn main-btn" v-if="userRole === 'manager' && projectAllFileFields.length > 0" @click="()=>downloadAllFiles()">
+				<button class="btn main-btn" v-if="userRole === 'manager' && projectAllFileFields.length > 0" @click="() => downloadAllFiles()">
 					<span>Скачать все файлы</span>
 					<Download />
 				</button>
@@ -98,10 +103,10 @@
 					</div>
 					<div class="info-project__col">
 						<div class="info-project__files">
-							<template v-for="(item,idx) in projectFileFields" :key="idx">
-								<template v-if="projectItem[item.translitName] && projectItem[item.translitName].length">
-									<div class="btn main-btn" @click="downloadFiles(item.translitName)">
-										<span>{{item.name + (projectItem[item.translitName].length > 1 ? ` (${projectItem[item.translitName].length})` : '' )}}</span>
+							<template v-for="(item, idx) in projectFileFields" :key="idx">
+								<template v-if="projectItem[item.translitName] && (item.type === 'mixed' ? projectItem[item.translitName].files.length : projectItem[item.translitName].length)">
+									<div class="btn main-btn" @click="downloadFiles(item.translitName, item.type)">
+										<span>{{ item.name + (filesCount(item) > 1 ? ` (${filesCount(item)})` : '') }}</span>
 										<Download />
 									</div>
 								</template>
@@ -119,9 +124,9 @@
 						</div>
 					</div>
 				</div>
-				<div class="info-project" v-for="(item,idx) in projectFields" :key="idx">
+				<div class="info-project" v-for="(item, idx) in projectFields" :key="idx">
 					<div class="info-project__col">
-						<span class="h6 info-project__lbl">{{ item.name}}:</span>
+						<span class="h6 info-project__lbl">{{ item.name }}:</span>
 					</div>
 					<div class="info-project__col">
 						<div class="info-project__image" v-if="item.type === 'image'">
@@ -130,32 +135,34 @@
 							</div>
 						</div>
 						<div v-else-if="item.type === 'radio'">
-							<p v-if="item.translitName === 'grantee' && projectItem['grantee'] && storeCommon.granteeArr.length">{{ storeCommon.granteeArr.find(item => item.value === projectItem['grantee'].value).name }}</p>
+							<p v-if="item.translitName === 'grantee' && projectItem['grantee'] && storeCommon.granteeArr.length">{{storeCommon.granteeArr.find(item => item.value === projectItem['grantee'].value).name}}</p>
 						</div>
-						<div v-else-if="item.type === 'file'">
-							<div class="info-project__files" v-if="projectItem[item.translitName] && projectItem[item.translitName].length">
-								<div class="btn main-btn" @click="downloadFiles(item.translitName)">
-									<span>Скачать{{ projectItem[item.translitName].length > 1 ? ` (${projectItem[item.translitName].length})` : '' }}</span>
+						<div v-else-if="['file', 'mixed'].includes(item.type)">
+							<div class="mb-20 page-content" v-if="item.type === 'mixed'" v-html="projectItem[item.translitName]?.text"></div>
+							<div class="info-project__files" v-if="projectItem[item.translitName] && filesCount(item)">
+								<div class="btn main-btn" @click="downloadFiles(item.translitName, item.type)">
+									<span>Скачать{{ filesCount(item) > 1 ? ` (${filesCount(item)})` : '' }}</span>
 									<Download />
 								</div>
 							</div>
 						</div>
 						<div class="info-project__soc" v-else-if="item.type === 'social'">
-							<div :class="['info-project__soc-item', `info-project__soc-item--${el.translitName}`]" v-for="(el,index) in item.data" :key="index">
+							<div :class="['info-project__soc-item', `info-project__soc-item--${el.translitName}`]" v-for="(el, index) in item.data" :key="index">
 								<a :href="projectItem[item.translitName][index]" target="_blank" v-if="projectItem[item.translitName] && projectItem[item.translitName][index]">{{ projectItem[item.translitName][index] }}</a>
 
 							</div>
 						</div>
 						<div class="page-content" v-else-if="item.type === 'html'" v-html="projectItem[item.translitName]"></div>
+						<p v-else-if="item.translitName === 'coFinancingPercent'">{{ projectItem.coFinancing && projectItem.sum ? (100 * projectItem.coFinancing / projectItem.sum).toFixed(2).replace(/\.?0+$/, '') : 0 }}%</p>
 						<div class="page-content" v-else>
 							<p v-if="item.translitName === 'direction'">
 								<template v-if="storeCommon.directionArr.length">
-									{{ storeCommon.directionArr.find(item => item.value === projectItem.direction)?.name }}
+									{{storeCommon.directionArr.find(item => item.value === projectItem.direction)?.name}}
 								</template>
 							</p>
-							<p v-else-if="item.translitName === 'sum'">{{ projectItem[item.translitName] ? String(projectItem[item.translitName]).replace(/\B(?=(\d{3})+(?!\d))/g, " ").trim() : 0}} руб.</p>
-							<p v-else-if="item.translitName === 'phone'"><a :href="'tel:'+ projectItem[item.translitName]">{{ projectItem[item.translitName] }}</a></p>
-							<p v-else-if="item.translitName === 'email'"><a :href="'mailto:'+ projectItem[item.translitName]">{{ projectItem[item.translitName] }}</a></p>
+							<p v-else-if="['sum', 'coFinancing'].includes(item.translitName)">{{ projectItem[item.translitName] ? String(projectItem[item.translitName]).replace(/\B(?=(\d{3})+(?!\d))/g, " ").trim() : 0 }} руб.</p>
+							<p v-else-if="item.translitName === 'phone'"><a :href="'tel:' + projectItem[item.translitName]">{{ projectItem[item.translitName] }}</a></p>
+							<p v-else-if="item.translitName === 'email'"><a :href="'mailto:' + projectItem[item.translitName]">{{ projectItem[item.translitName] }}</a></p>
 							<p v-else-if="item.type === 'link'"><a :href="projectItem[item.translitName]" target="_blank">{{ projectItem[item.translitName] }}</a></p>
 							<p v-else>{{ projectItem[item.translitName] }}</p>
 						</div>
@@ -168,14 +175,14 @@
 				<h2>Грантополучатель</h2>
 			</div>
 			<div class="project-p__info">
-				<template v-for="(item,idx) in granteeFields.data" :key="idx">
+				<template v-for="(item, idx) in granteeFields.data" :key="idx">
 					<div class="info-project" v-if="projectItem.grantee[item.translitName]">
 						<div class="info-project__col">
-							<span class="h6 info-project__lbl">{{ item.name}}:</span>
+							<span class="h6 info-project__lbl">{{ item.name }}:</span>
 						</div>
 						<div class="info-project__col">
 							<div class="info-project__files" v-if="item.type === 'granteeFile' && projectItem.grantee[item.translitName].length">
-								<div class="btn main-btn" v-for="(el,idx) in projectItem.grantee[item.translitName]" :key="idx" @click="getMediaURL(projectItem.id,item.translitName,idx+1,el.name)">
+								<div class="btn main-btn" v-for="(el, idx) in projectItem.grantee[item.translitName]" :key="idx" @click="getMediaURL(projectItem.id, item.translitName, idx + 1, el.name)">
 									<span>Скачать</span>
 									<Download />
 								</div>

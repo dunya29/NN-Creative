@@ -17,7 +17,7 @@ body {
     scrollbar-color: var(--thumb-color) transparent;
 }
 body {
-    min-width: 320px;
+    min-width: 340px;
     background: var(--white);
     font-family: var(--font-family);
     font-size: 16px;
@@ -201,6 +201,12 @@ p {
 .mb-60 {
     margin-bottom: 60px;
 }
+.mb-20 {
+    margin-bottom: 20px;
+    &:empty {
+        margin-bottom: 0;
+    }
+}
 .page-content {
     & > *:first-child {
         margin-top: 0;
@@ -222,10 +228,18 @@ p {
     p:empty {
         margin-bottom: 16px;
     }
-    p a {
-        color: var(--primary-color);
-        &:hover {
-            color: var(--primary-color-hover);
+    p {
+        & > *:first-child {
+            margin-top: 0;
+        }
+        & > *:last-child {
+            margin-bottom: 0 !important;
+        }
+        a {
+            color: var(--primary-color);
+            &:hover {
+                color: var(--primary-color-hover);
+            }
         }
     }
     ul {
@@ -686,11 +700,29 @@ p {
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
+        gap: 8px 16px;
         position: relative;
         margin-top: 5px;
+        &.loaded {
+            .file-form__name::after {
+                opacity: 1;
+            }
+        }
     }
     &__name {
-        margin-right: 16px;
+        display: inline-flex;
+        align-items: center;
+        &::after {
+            content: "";
+            display: block;
+            flex-shrink: 0;
+            width: 16px;
+            height: 16px;
+            background: url(../images/icons/check-green.svg) center / contain no-repeat;
+            margin: 0 0 3px 6px;
+            opacity: 0;
+            transition: all 0.3s linear;
+        }
     }
     &__del {
         width: 20px;
@@ -719,7 +751,6 @@ p {
     height: 6px;
     position: relative;
     overflow: hidden;
-    margin: 8px 0;
     z-index: 1;
     &::before {
         content: "";
@@ -1127,5 +1158,95 @@ p {
             width: 100%;
             height: 100%;
         }
+    }
+    @media (max-width: vars.$bp7) {
+        &__content {
+            max-width: calc(100% - 30px);
+        }
+    }
+}
+@media print {
+    @page {
+        padding: 0;
+        margin: 0;
+        margin-top: 0.5cm;
+    }
+    body {
+        padding: 0;
+        margin: 0;
+        page-break-after: always;
+        break-after: page;
+    }
+    #app {
+        display: none;
+        &:has(.project-p--main) {
+            display: block;
+            padding: 0 !important;
+            height: auto;
+            overflow: visible;
+        }
+    }
+    [class*="simplebar"] {
+        width: auto !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        padding: 0 !important;
+        display: block !important;
+        position: static !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        transform: none !important;
+    }
+    .project-p--main {
+        padding-top: 1px !important;
+    }
+    .project-mod {
+        position: static;
+        height: auto;
+        visibility: visible;
+        opacity: 1;
+        .modal__content {
+            padding-top: 0 !important;
+            box-shadow: none !important;
+        }
+    }
+    .project-p__top,
+    .project-p__refs,
+    [data-error],
+    .file-form label,
+    .file-form__del,
+    .info-project__file-info,
+    .item-checkbox:not(:has(input:checked)),
+    .info-project__noty,
+    .project-p__bottom,
+    .tippy {
+        display: none !important;
+    }
+    .editor {
+        border: none !important;
+        box-shadow: none !important;
+        .control-group {
+            display: none;
+        }
+        .editor-content {
+            height: auto;
+            padding: 0;
+            border: none !important;
+        }
+        .editor-footer {
+            display: none;
+        }
+    }
+    .info-project {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+    .item-form input {
+        padding: 0;
+        border: none;
+    }
+    .file-form__items {
+        margin-top: 0;
     }
 }

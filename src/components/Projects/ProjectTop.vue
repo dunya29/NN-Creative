@@ -25,8 +25,8 @@
 	import Edit from '../Icons/Edit.vue'
 	import Star from '../Icons/Star.vue'
 	import ErrorMod from '../Modals/ErrorMod.vue'
-	import { useRoute } from 'vue-router'
 	import Noty from '../Common/Noty.vue'
+	import Print from '../Icons/Print.vue'
 	const props = defineProps({
 		id: Number,
 		projectItem: Object,
@@ -34,13 +34,13 @@
 		fields: Array,
 		projectForm: null | Object,
 		archiveExpertRates: Array,
+		agree: Array
 	})
-	const route = useRoute()
 	const storeAuth = useAuthStore()
 	const storeCommon = useCommonStore()
 	const { formatDateValue } = useDateModule()
 	const closeProjectMod = inject('closeProjectMod')
-	const emit = defineEmits(['statusOnChange'])
+	const emit = defineEmits(['statusOnChange', 'setAgreeError'])
 	let setTab
 	if (props.tabs) {
 		setTab = inject('setTab')
@@ -75,6 +75,13 @@
 				}
 			})
 		})
+		if (storeAuth.userData.userRole === 'user' && props.agree.length) {
+			props.agree.forEach(item => {
+				if (item.required && item.error) {
+					error++
+				}
+			})
+		}
 		return error
 	})
 	const projectTopRef = ref(null)
@@ -134,6 +141,9 @@
 			lastScroll = scrollPos()
 		}
 	}
+	const printProject = () => {
+		window.print()
+	}
 	const setChat = val => {
 		showChat.value = val
 	}
@@ -142,18 +152,20 @@
 		props.fields.forEach(arr => {
 			mergeArr.push(...arr)
 		})
+		if (storeAuth.userData.userRole === 'user' && props.agree) {
+			props.agree.forEach(item => mergeArr.push(item))
+		}
 		let findErr = mergeArr.find(item => item.error)
 		const el = document.querySelector(`[data-name=${findErr.translitName}]`)
 		let elTop = el.getBoundingClientRect().top
+		let headerH = projectTopRef.value
+			? projectTopRef.value.clientHeight
+			: 0
 		if (
 			document.querySelector('.project-mod') &&
 			document.querySelector('.project-mod .simplebar-content-wrapper')
 		) {
 			const top = modalScrollPos() + elTop - 10
-			let headerH =
-				top < lastScroll && projectTopRef.value
-					? projectTopRef.value.clientHeight
-					: 0
 			document
 				.querySelector('.project-mod .simplebar-content-wrapper')
 				.scrollTo({
@@ -165,10 +177,6 @@
 			document.querySelector('.page-scroll .simplebar-content-wrapper')
 		) {
 			const top = scrollPos() + elTop - 10
-			let headerH =
-				top < lastScroll && projectTopRef.value
-					? projectTopRef.value.clientHeight
-					: 0
 			document
 				.querySelector('.page-scroll .simplebar-content-wrapper')
 				.scrollTo({
@@ -211,7 +219,14 @@
 					obj.social = item.data.map(item => item.value)
 					break
 				default:
-					obj[item.translitName] = item.value
+					if (item.type === 'mixed') {
+						obj[item.translitName] = {
+							"text": item.fields.text.value,
+							"files": item.fields.files.value
+						}
+					} else if (item.type != 'readonly') {
+						obj[item.translitName] = item.value
+					}
 			}
 		})
 		if (action === 'draft' || action === 'autoDraft') {
@@ -285,6 +300,9 @@
 		}
 	}
 	const onModerate = async action => {
+		if (storeAuth.userData.userRole === 'user') {
+			emit('setAgreeError')
+		}
 		clearTimeout(autoSaveTimeout)
 		if (action === 'moderate' || storeAuth.userData.userRole === 'manager') {
 			props.projectForm.onModerate()
@@ -397,8 +415,8 @@
 		for (const group of fields) {
 			for (const field of group) {
 				if (
-					!['radio', 'select'].includes(field.type) &&
-					(field.value > 0 || field.value.length > 0)
+					!['radio', 'select'].includes(field.type) && (field.type === 'mixed' && (field.fields.text.value || field.fields.files.value.length)) ||
+					(!['radio', 'select', 'mixed'].includes(field.type) && field.value > 0 || field.value.length > 0)
 				) {
 					return true
 				}
@@ -468,9 +486,9 @@
 		() => setAutoSave(),
 		{ deep: true }
 	)
-</script> 
+</script>
 <template>
-	<div :class="['project-p__top', `project-p__top--${storeAuth.userData.userRole}`, (tabs === 'view' && storeAuth.userData.userRole === 'manager') && 'isStatus',isHeaderHidden && 'unshow']">
+	<div :class="['project-p__top', `project-p__top--${storeAuth.userData.userRole}`, (tabs === 'view' && storeAuth.userData.userRole === 'manager') && 'isStatus', isHeaderHidden && 'unshow']">
 		<div :class="['project-p__sticky', isHeaderScrolled && 'scroll', isHeaderHidden && 'unshow']" ref="projectTopRef">
 			<div class="project-p__inner">
 				<div class="project-p__actions">
@@ -492,6 +510,10 @@
 					</button>
 				</div>
 				<div class="project-p__actions">
+					<button class="btn main-btn btn--icon" v-if="storeAuth.userData.userRole === 'user'" @click="() => printProject()">
+						<span>Распечатать</span>
+						<Print />
+					</button>
 					<button v-if="errorsTotal && (!tabs || tabs === 'edit')" class="btn main-btn error" @click="() => errorBtnOnClick()"><span>Ошибки ({{ errorsTotal }})</span></button>
 					<button v-if="!errorsTotal && (storeAuth.userData.userRole === 'user' && (!tabs || (tabs === 'edit' && projectItem.status && editAllowStatus.includes(projectItem.status))))" :class="['btn main-btn btn--moderate', loadingModerate && 'loading']" @click="() => onModerate('moderate')" :disabled="loadingModerate">
 						<span>Отправить <span>на модерацию</span></span>
@@ -538,7 +560,7 @@
 				</Teleport>
 				<Teleport to="body">
 					<transition name="fadeUp">
-						<ErrorMod v-if="errorMod" @closeModal="()=>errorMod = false" :errorObj="errorObj" />
+						<ErrorMod v-if="errorMod" @closeModal="() => errorMod = false" :errorObj="errorObj" />
 					</transition>
 				</Teleport>
 				<Teleport to="body">

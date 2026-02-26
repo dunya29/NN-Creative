@@ -1,8 +1,4 @@
 <script setup>
-	const props = defineProps({
-		modelValue: String,
-		indexToolbar: Boolean,
-	})
 	import TextStyle from '@tiptap/extension-text-style'
 	import { Editor, EditorContent } from '@tiptap/vue-3'
 	import StarterKit from '@tiptap/starter-kit'
@@ -18,6 +14,11 @@
 	import TiptapDrop from './TiptapDrop.vue'
 	import { debounce } from '@/functions/debounce'
 
+	const props = defineProps({
+		modelValue: String,
+		indexToolbar: Boolean,
+		limit: Number
+	})
 	const emit = defineEmits(['update:modelValue'])
 	const editor = ref(null)
 	const setLink = () => {
@@ -57,6 +58,9 @@
 				StarterKit,
 				TextAlign.configure({
 					types: ['heading', 'paragraph'],
+				}),
+				CharacterCount.configure({
+					limit: props.limit,
 				}),
 				Underline,
 				Subscript,
@@ -487,4 +491,3 @@
 		}
 	}
 </style>
- 

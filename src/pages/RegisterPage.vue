@@ -13,7 +13,6 @@
 	import ArrTop from '@/components/Icons/ArrTop.vue'
 	import ArrBottom from '@/components/Icons/ArrBottom.vue'
 	import { useProjectModule } from '@/module/projectModule'
-	import Download from '@/components/Icons/Download.vue'
 	import { useCommonStore } from '@/store/common'
 	const storeCommon = useCommonStore()
 	const router = useRouter()
@@ -117,9 +116,6 @@
 			<div class="container">
 				<div class="sec-top">
 					<h1>Реестр</h1>
-					<!-- <button class="btn main-btn" v-if="registerItems.length" @click="() => downloadTable()"><span>Скачать</span>
-						<Download />
-					</button> -->
 				</div>
 				<div v-if="isMounted && !locationSearch && totalCount === 0" class="register-p__empty">
 					<p>Проектов не найдено</p>
@@ -185,6 +181,9 @@
 											<ArrBottom :class="checkSortParam('-sum') && 'active'" />
 										</span>
 									</td>
+									<td class="pointer item-order" @click="setOrder('sum')">
+										<span>Софинансирование</span>
+									</td>
 									<td>Телефон</td>
 									<td class="center">Рассмотрен ЭК</td>
 									<td class="center">Рассмотрен РГ</td>
@@ -215,6 +214,7 @@
 									<td>
 										<Search v-model="filters.author" />
 									</td>
+									<td></td>
 									<td></td>
 									<td></td>
 									<td>

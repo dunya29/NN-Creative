@@ -1,6 +1,6 @@
 <script setup>
 	import { onMounted, onUnmounted, ref } from 'vue'
-	import Tippy from '../Icons/Tippy.vue'
+	import TippyIcon from '../Icons/TippyIcon.vue'
 	const tippy = ref(null)
 	const tippyContent = ref(null)
 	const showTippy = ref(false)
@@ -17,14 +17,17 @@
 			tippyContent.value.style.left = 'auto'
 			tippyContent.value.style.right = '15px'
 		} else {
-			tippyContent.value.style.left =
+			tippyContent.value.style.left = Math.max(15,
 				left -
 				tippyContent.value.clientWidth / 2 +
-				tippy.value.clientWidth / 2 +
+				tippy.value.clientWidth / 2) +
 				'px'
 			tippyContent.value.style.right = 'auto'
 		}
 		tippyContent.value.style.top = top + 2 + 'px'
+		if (tippyContent.value.querySelector(".tippy__chevron")) {
+			tippyContent.value.querySelector(".tippy__chevron").style.left = left - tippyContent.value.getBoundingClientRect().left + tippy.value.clientWidth / 2 + "px"
+		}
 		showTippy.value = true
 		if (tippy.value.closest('.table-block')) {
 			if (document.querySelector('.table-block .simplebar-content-wrapper')) {
@@ -65,7 +68,7 @@
 <template>
 	<div class="tippy">
 		<div class="tippy__icon" ref="tippy" @mouseover="handleMouseOver" @mouseout="handleMouseOut">
-			<Tippy />
+			<TippyIcon />
 		</div>
 		<div :class="['tippy__content', showTippy && 'show']" ref="tippyContent">
 			<div class="tippy__chevron">
@@ -74,9 +77,7 @@
 				</svg>
 			</div>
 			<div class="page-content">
-				<p>
-					<slot></slot>
-				</p>
+				<slot></slot>
 			</div>
 		</div>
 	</div>

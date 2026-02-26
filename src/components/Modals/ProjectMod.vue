@@ -1,5 +1,5 @@
 <script setup>
-	import { inject, onMounted, provide, ref, useTemplateRef } from 'vue'
+	import { computed, inject, onMounted, provide, ref, useTemplateRef } from 'vue'
 	import ProjectForm from '../Projects/ProjectForm.vue'
 	import { projectsApi, rateApi, ratingApi, ratingArchiveApi } from '@/api/api'
 	import ProjectTop from '../Projects/ProjectTop.vue'
@@ -11,6 +11,7 @@
 	import RateForm from '../Projects/RateForm.vue'
 	import ProjectNoty from './ProjectNoty.vue'
 	import SuccessMod from './SuccessMod.vue'
+	import ProjectAgree from '../Projects/ProjectAgree.vue'
 	const props = defineProps({
 		id: Number,
 		tabs: String,
@@ -29,6 +30,34 @@
 	const archiveExpertRates = ref([])
 	const rateSuccess = ref(false)
 	const rateSuccessTitle = ref('Оценки сохранены')
+	const agree = ref([
+		{
+			translitName: 'policy',
+			val: false,
+			required: true,
+			error: false,
+			errorTxt: 'Требуется согласие',
+		},
+		{
+			translitName: 'agree',
+			val: false,
+			required: true,
+			error: false,
+			errorTxt: 'Требуется согласие',
+		},
+	])
+	const setAgreeError = (name = false) => {
+		if (name) {
+			let findItem = agree.value.find(item => item.translitName === name)
+			if (findItem) {
+				findItem.error = findItem.val ? false : true
+			}
+		} else {
+			agree.value.forEach(item => {
+				item.error = item.val ? false : true
+			})
+		}
+	}
 	const setFields = obj => {
 		fields.value = obj
 	}
@@ -98,19 +127,16 @@
 	}
 	const statusOnChange = async (data, callback, onError) => {
 		if (projectItem.value.status === '3') {
-			data = {...data, moderateDate: new Date().toISOString()}		
-		} 
+			data = { ...data, moderateDate: new Date().toISOString() }
+		}
 		try {
-			await projectsApi.changeStatus(
-				props.id,
-				data
-			)
+			await projectsApi.changeStatus(props.id, data)
 			callback()
 			fetchProject()
 		} catch (err) {
 			console.log(err)
 			onError()
-		} 
+		}
 	}
 	const sendRate = async (obj, callback) => {
 		try {
@@ -165,11 +191,14 @@
 </script>
 <template>
 	<Modal :clickOutside="false" class="project-mod project-p">
-		<ProjectTop :id="id" :fields="fields" :projectForm="projectForm" :projectItem="projectItem" :tabs="tabs" :archiveExpertRates="archiveExpertRates" @statusOnChange="statusOnChange" />
+		<ProjectTop :id="id" :fields="fields" :projectForm="projectForm" :projectItem="projectItem" :tabs="tabs" :archiveExpertRates="archiveExpertRates" @statusOnChange="statusOnChange" :agree="agree" @setAgreeError="setAgreeError" />
 		<ProjectNoty v-if="['expert', 'expertSpecComp'].includes(storeAuth.userData.userRole) && archiveExpertRates.length" :title="projectItem.title" :userRole="storeAuth.userData.userRole" :rates="archiveExpertRates" />
 		<div class="project-p__body">
 			<ProjectView v-if="tabs === 'view'" :projectItem="projectItem" :userRole="storeAuth.userData.userRole" />
-			<ProjectForm v-if="tabs === 'edit'" ref="projectForm" :projectItem="projectItem" @setFields="setFields" />
+			<template v-if="tabs === 'edit'">
+				<ProjectForm ref="projectForm" :projectItem="projectItem" @setFields="setFields" />
+				<ProjectAgree :agree="agree" @setAgreeError="setAgreeError" v-if="storeAuth.userData.userRole === 'user'" />
+			</template>
 			<RateView v-if="tabs === 'rating' && (rates || archiveRates)" :title="projectItem.title" :rates="rates" :archiveRates="archiveRates" :userRole="storeAuth.userData.userRole" />
 		</div>
 		<RateForm v-if="['expert', 'expertSpecComp'].includes(storeAuth.userData.userRole) && rateArr.length" :rateArr="rateArr" :expertRates="expertRates" @sendRate="sendRate" />

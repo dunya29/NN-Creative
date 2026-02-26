@@ -77,7 +77,7 @@
             & > * {
                 min-width: 109px;
                 &:first-child {
-                    margin: 0 4px 0 var(--container-offset)!important;
+                    margin: 0 4px 0 var(--container-offset) !important;
                 }
                 &:last-child {
                     margin: 0 var(--container-offset) 0 4px;
@@ -117,15 +117,28 @@
             display: none;
         }
     }
+    .sec-top {
+        .main-btn {
+            grid-column: 2/3;
+        }
+    }
     &--main {
         padding-top: 128px;
     }
-    &__inner {
+    &__inner,
+    &__bottom {
         width: 100%;
         max-width: var(--project-width);
         padding: 0 var(--container-offset);
         margin-left: auto;
         margin-right: auto;
+    }
+    &__bottom {
+        margin-bottom: 40px;
+        .item-checkbox {
+            width: 100%;
+            max-width: 600px;
+        }
     }
     &__top {
         padding: 0 var(--container-offset);
@@ -153,7 +166,6 @@
         background: var(--white);
         transition: all 0.4s ease-out;
         &.scroll {
-            padding: 8px 0;
             &.unshow {
                 transform: translateY(-100%);
             }
@@ -185,6 +197,15 @@
         flex: 1 1 100%;
         margin-top: 16px;
     }
+    &__refs {
+        .item-doc {
+            padding: 11px;
+            grid-template-columns: auto 1fr;
+        }
+        &:has(.project-p__refs-list:empty) {
+            margin-bottom: 0;
+        }
+    }
     @media (max-width: vars.$bp1) {
         .table-block {
             margin: 0 calc((-100vw + var(--content-width)) / 2 - 2 * var(--container-offset));
@@ -212,6 +233,13 @@
         }
     }
     @media (max-width: vars.$bp2) {
+        &__actions {
+            .main-btn,
+            .stroke-btn,
+            .stroke-btn-primary {
+                padding: 10px 20px;
+            }
+        }
         &__top {
             padding: 0;
         }
@@ -229,6 +257,15 @@
         }
     }
     @media (max-width: vars.$bp3) {
+        .btn--icon {
+            span {
+                display: none;
+            }
+            svg {
+                display: block;
+                margin-left: 0;
+            }
+        }
         .project-noty {
             position: static;
             margin-top: -44px;
@@ -260,10 +297,29 @@
             > * {
                 margin: 6px 4px;
             }
+            .main-btn,
+            .stroke-btn,
+            .stroke-btn-primary {
+                padding: 7px;
+                border-radius: 8px;
+                svg {
+                    flex: 0 0 18px;
+                    width: 18px;
+                    height: 18px;
+                }
+            }
             &:last-child {
                 flex-wrap: wrap;
                 justify-content: flex-end;
                 margin-top: -52px;
+                & > .btn:last-child {
+                    padding: 8.5px;
+                    svg {
+                        flex: 0 0 15px;
+                        width: 15px;
+                        height: 15px;
+                    }
+                }
             }
             .dropdown {
                 flex: 1 1 100%;
@@ -284,15 +340,6 @@
                 }
             }
         }
-        .btn--icon {
-            span {
-                display: none;
-            }
-            svg {
-                display: block;
-                margin-left: 0;
-            }
-        }
         .btn--moderate {
             span {
                 min-width: 100px;
@@ -309,18 +356,6 @@
         }
         &--main {
             padding-top: 100px;
-        }
-        &__actions {
-            &:last-child {
-                & > .btn:last-child {
-                    padding: 11.5px;
-                    svg {
-                        flex: 0 0 15px;
-                        width: 15px;
-                        height: 15px;
-                    }
-                }
-            }
         }
         &__comm {
             margin-top: 32px;
@@ -396,11 +431,16 @@
         padding: 16px 20px;
         &:first-child {
             border-right: 1px solid #eaeaea;
-            span a {
+            a {
                 color: var(--primary-color);
-                display: block;
                 &:hover {
                     color: var(--primary-color-hover);
+                }
+            }
+            .item-tippy {
+                display: flex;
+                .tippy__icon svg {
+                    fill: var(--primary-color);
                 }
             }
         }

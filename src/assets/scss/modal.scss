@@ -178,6 +178,11 @@
             padding: 32px 24px 24px;
         }
     }
+    @media (max-width: vars.$bp3) {
+        .main-btn {
+            min-width: 0;
+        }
+    }
     @media (max-width: vars.$bp4) {
         &.open {
             .modal__content {
@@ -191,9 +196,6 @@
             height: 100%;
             margin-bottom: 0;
             display: flex;
-        }
-        .main-btn {
-            min-width: 0;
         }
         &__overlay {
             padding: 30px 0 0;

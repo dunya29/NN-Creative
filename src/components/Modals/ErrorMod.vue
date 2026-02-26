@@ -6,7 +6,6 @@
 		title: String,
 		errorObj: Object,
 	})
-	console.log(props.errorObj)
 	const emit = defineEmits(['closeModal'])
 	const showErrorObj = ref(false)
 </script>
@@ -20,7 +19,7 @@
 				Показать тех. информацию
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 25" fill="none">
 					<path d="M8 10.5L12 14.5L16 10.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-				</svg> 
+				</svg>
 			</button>
 			<template v-if="showErrorObj">
 				<p v-if="errorObj.status">Код статуса: {{ errorObj.status }}</p>

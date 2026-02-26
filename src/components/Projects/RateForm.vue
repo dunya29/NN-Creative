@@ -27,11 +27,14 @@
 		sendRateLoading.value = true
 		let obj = {}
 		let total = 0
+		let finalTotal = 0
 		rateFields.value.forEach(item => {
 			obj[item.translitName] = item.value
 			total = total + item.value
+			finalTotal = finalTotal + item.value * item.coefficient
 		})
 		obj.total = total
+		obj.finalTotal = finalTotal > 0 ? finalTotal.toFixed(2).replace(/\.?0+$/, '') : finalTotal
 		obj.comment = expComm.value
 		obj.expertId = props.expertRates
 			? props.expertRates.expertId

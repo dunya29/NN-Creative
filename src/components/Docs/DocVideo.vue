@@ -1,5 +1,5 @@
 <script setup>
-	import { computed, ref } from 'vue'
+	import { ref } from 'vue'
 	import { DragHandle } from 'vue-slicksort'
 	import DocVideoMod from '../Modals/DocVideoMod.vue'
 	import DelDocMod from '../Modals/DelDocMod.vue'

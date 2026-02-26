@@ -52,5 +52,9 @@ export const useDateModule = () => {
 			return []
 		}
 	}
-	return { locale, format, placeholder, setEndLowerLimit, formatDateValue, parseDateValue, formatUTCDate, disabledDates, setDeadline }
+	function getDateYear(date) {
+		let thisDate = new Date(date)
+		return thisDate.getFullYear()
+	}
+	return { locale, format, placeholder, setEndLowerLimit, formatDateValue, parseDateValue, formatUTCDate, disabledDates, setDeadline, getDateYear }
 }
