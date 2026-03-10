@@ -146,7 +146,7 @@
 				<p>Проектов не найдено</p>
 			</div>
 			<div v-else class="projects__wrapper">
-				<div v-if="totalCount === null || loading" class="page-loading loading"></div>
+				<div v-if="!isMounted || loading" class="page-loading loading"></div>
 				<simplebar v-else :class="['table-block table-block-projects',`table-block-projects--${storeAuth.userData.userRole}`]">
 					<table v-if="(route.name === 'search' && (locationSearch || totalCount > 0)) || (route.name == 'projects')">
 						<thead>

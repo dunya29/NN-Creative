@@ -47,14 +47,14 @@
 		fields.value.forEach(arr => {
 			arr.forEach(item => {
 				if (item.translitName === 'coFinancing') {
-					coFin = item.value || 0
+					coFin = +item.value || 0
 				}
 				if (item.translitName === 'sum') {
-					sum = item.value || 0
+					sum = +item.value || 0
 				}
 			})
 		})
-		let perc = sum ? coFin * 100 / sum : 0
+		let perc = sum ? (coFin / (coFin + sum)) * 100 : 0
 		return perc.toFixed(2).replace(/\.?0+$/, '')
 	})
 	const granteeOnChange = (idx, value) => {

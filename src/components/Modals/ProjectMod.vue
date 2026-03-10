@@ -82,8 +82,10 @@
 			)
 		) {
 			try {
-				const { data } = await rateApi.getItems()
-				rateArr.value = [...data]
+				const { data } = await rateApi.getItems(projectItem.value.year)
+				const yearData = Array.isArray(data) ? data[0] : data
+				rateArr.value = yearData ? [...yearData.metrics] : []
+
 			} catch (err) {
 				console.log(err)
 			}

@@ -3,7 +3,7 @@
 	import { onMounted, ref } from 'vue'
 
 	const props = defineProps({
-		poster: Array,
+		poster: Object,
 		videoURL: Object,
 		muted: Boolean,
 	})

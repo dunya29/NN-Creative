@@ -7,7 +7,8 @@
         "imageURL": [
             {
                 "name": "doc-preview.jpg",
-                "url": "projects/project.jpg"
+                "url": "/static/images/projects/project.jpg",
+                "webp": "/static/images/projects/project.webp"
             }
         ],
         "isRead": false
@@ -20,7 +21,8 @@
         "imageURL": [
             {
                 "name": "doc-preview.jpg",
-                "url": "projects/project.jpg"
+                "url": "/static/images/projects/project.jpg",
+                "webp": "/static/images/projects/project.webp"
             }
         ],
         "isRead": false
@@ -33,7 +35,8 @@
         "imageURL": [
             {
                 "name": "doc-preview.jpg",
-                "url": "projects/project.jpg"
+                "url": "/static/images/projects/project.jpg",
+                "webp": "/static/images/projects/project.webp"
             }
         ],
         "isRead": true
@@ -46,7 +49,8 @@
         "imageURL": [
             {
                 "name": "doc-preview.jpg",
-                "url": "projects/project.jpg"
+                "url": "/static/images/projects/project.jpg",
+                "webp": "/static/images/projects/project.webp"
             }
         ],
         "isRead": true
@@ -59,7 +63,8 @@
         "imageURL": [
             {
                 "name": "doc-preview.jpg",
-                "url": "projects/project.jpg"
+                "url": "/static/images/projects/project.jpg",
+                "webp": "/static/images/projects/project.webp"
             }
         ],
         "isRead": true
@@ -72,7 +77,8 @@
         "imageURL": [
             {
                 "name": "doc-preview.jpg",
-                "url": "projects/project.jpg"
+                "url": "/static/images/projects/project.jpg",
+                "webp": "/static/images/projects/project.webp"
             }
         ],
         "isRead": true
@@ -85,7 +91,8 @@
         "imageURL": [
             {
                 "name": "doc-preview.jpg",
-                "url": "projects/project.jpg"
+                "url": "/static/images/projects/project.jpg",
+                "webp": "/static/images/projects/project.webp"
             }
         ],
         "isRead": true
@@ -98,7 +105,8 @@
         "imageURL": [
             {
                 "name": "doc-preview.jpg",
-                "url": "projects/project.jpg"
+                "url": "/static/images/projects/project.jpg",
+                "webp": "/static/images/projects/project.webp"
             }
         ],
         "isRead": true
@@ -111,7 +119,8 @@
         "imageURL": [
             {
                 "name": "doc-preview.jpg",
-                "url": "projects/project.jpg"
+                "url": "/static/images/projects/project.jpg",
+                "webp": "/static/images/projects/project.webp"
             }
         ],
         "isRead": true
@@ -124,7 +133,8 @@
         "imageURL": [
             {
                 "name": "doc-preview.jpg",
-                "url": "projects/project.jpg"
+                "url": "/static/images/projects/project.jpg",
+                "webp": "/static/images/projects/project.webp"
             }
         ],
         "isRead": true
@@ -137,7 +147,8 @@
         "imageURL": [
             {
                 "name": "doc-preview.jpg",
-                "url": "projects/project.jpg"
+                "url": "/static/images/projects/project.jpg",
+                "webp": "/static/images/projects/project.webp"
             }
         ],
         "isRead": true
@@ -150,7 +161,8 @@
         "imageURL": [
             {
                 "name": "doc-preview.jpg",
-                "url": "projects/project.jpg"
+                "url": "/static/images/projects/project.jpg",
+                "webp": "/static/images/projects/project.webp"
             }
         ],
         "isRead": true
@@ -163,7 +175,8 @@
         "imageURL": [
             {
                 "name": "doc-preview.jpg",
-                "url": "projects/project.jpg"
+                "url": "/static/images/projects/project.jpg",
+                "webp": "/static/images/projects/project.webp"
             }
         ],
         "isRead": false

@@ -31,8 +31,8 @@ export const granteeApi = {
     }
 }
 export const rateApi = {
-    getItems() {
-        return instance.get(`rate`)
+    getItems(year) {
+        return instance.get(`rate?year=${year}`)
     }
 }
 export const authApi = {
@@ -76,11 +76,10 @@ export const projectsApi = {
         let path
         switch (role) {
             case 'user':
-                /*    path = 'user-projects /' + userId + (allProjects ? '?_select=id,imageURL,title,status' : '') */
-                path = 'user-projects-2' + (allProjects ? '?_select=id,imageURL,title,status,deadline' : '')
+                path = 'user-projects' + (allProjects ? '?_select=id,imageURL,title,status,deadline' : '')
                 break
             case 'expert':
-                path = 'user-projects-2' + (allProjects ? '?_select=id,imageURL,title,wave,direction,point' : '')
+                path = 'experts-projects' + (allProjects ? '?_select=id,imageURL,title,wave,direction,point' : '')
                 break
             case 'expertSpecComp':
                 path = 'spec-experts-projects' + (allProjects ? '?_select=id,imageURL,title,wave,direction,point' : '')
@@ -89,13 +88,16 @@ export const projectsApi = {
                 path = 'wg-projects' + (allProjects ? '?_select=id,imageURL,title' : '')
                 break
             case 'manager':
-                path = 'user-projects-2' + (allProjects ? '?_select=id,imageURL,title,wave,point,status' : '')
+                path = 'manager-projects' + (allProjects ? '?_select=id,imageURL,title,wave,point,status' : '')
                 break
         }
         return path
     },
     getYears() {
         return instance.get('projects-years?sortBy=-id')
+    },
+    getExpertYears() {
+        return instance.get('expert-years?sortBy=-id')
     },
     getItems(role, userId, params) {
         let path = this.getPath(role, userId, true)
@@ -106,15 +108,13 @@ export const projectsApi = {
         return instance.get(path + '/' + id)
     },
     postItem(data, role, userId) {
-        /* return instance.post('projects', data) */
-        let path = this.getPath(role, userId)// удалить
-        return instance.post(path, data) //удалить
+        let path = this.getPath(role, userId)
+        return instance.post(path, data)
     },
     editItem(id, data, role = false, userId = false) {
-        /* return instance.patch('projects/' + id, data) */
         if (role && userId) {
-            let path = this.getPath(role, userId)//удалить
-            return instance.patch(path + '/' + id, data)//удалить
+            let path = this.getPath(role, userId)
+            return instance.patch(path + '/' + id, data)
         } else {
             return instance.patch('projects/' + id, data)
         }
@@ -134,8 +134,7 @@ export const registerApi = {
         return instance.get('register-data', { params })
     },
     editComment(id, data) {
-        /* return instance.patch('projects/' + id, data) */
-        return instance.patch('register-data/' + id, data)//удалить
+        return instance.patch('register-data/' + id, data)
     },
 }
 export const ratingApi = {
@@ -189,7 +188,7 @@ export const notificationsApi = {
     getItems(params = false) {
         return params ? instance.get('notifications', { params }) : instance.get('notifications')
     },
-    editItem( id, data) {
+    editItem(id, data) {
         return instance.patch('notifications/' + id, data)
     }
 }
@@ -222,17 +221,23 @@ export const docsApi = {
     },
 }
 export const wavesApi = {
-    getItems() {
-        return instance.get(`waves?sortBy=-id`)
+    getItems(params) {
+        return instance.get('waves', { params })
     },
-    delItem(id) {
-        return instance.delete('waves/' + id)
+    delItem(year, id) {
+        return instance.delete('waves/' + id, {
+            params: { year }
+        })
     },
-    postItem(data) {
-        return instance.post('waves', data)
+    postItem(year, data) {
+        return instance.post('waves', data, {
+            params: { year }
+        })
     },
-    editItem(id, data) {
-        return instance.patch('waves/' + id, data)
+    editItem(year, id, data) {
+        return instance.patch('waves/' + id, data, {
+            params: { year }
+        })
     }
 }
 export const mediaApi = {

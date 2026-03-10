@@ -1,3 +1,4 @@
+import { projectsApi } from '@/api/api'
 import { defineStore } from 'pinia'
 
 export const useCommonStore = defineStore('common', {
@@ -5,6 +6,7 @@ export const useCommonStore = defineStore('common', {
         hasHeader: false,
         isMounted: false,
         isFirefox: false,
+        projectsYears: [],
         statusArr: [],
         directionArr: [],
         granteeArr: [],
@@ -23,6 +25,17 @@ export const useCommonStore = defineStore('common', {
         },
         pageOnUnMounted() {
             this.isMounted = false
+        },
+        async getYears() {
+            if (!this.projectsYears.length) {
+                try {
+                    const { data } = await projectsApi.getYears()
+                    this.projectsYears = [...data]
+                } catch (err) {
+                    console.log(err)
+                }
+            }
+            return this.projectsYears
         },
         setStatus(data) {
             this.statusArr = [...data]

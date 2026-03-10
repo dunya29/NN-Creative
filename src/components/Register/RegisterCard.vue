@@ -31,7 +31,7 @@
 		</td>
 		<td>{{ data.author }}</td>
 		<td class="center">{{ String(data.sum).replace(/\B(?=(\d{3})+(?!\d))/g, " ").trim() }}</td>
-		<td class="center">{{ data.sum && data.sum > 0 && data.coFinancing ? (data.coFinancing * 100 / data.sum).toFixed(2).replace(/\.?0+$/, '') : 0 }}%</td>
+		<td class="center">{{ data.sum && +data.sum > 0 && data.coFinancing ? ((data.coFinancing / (+data.coFinancing + +data.sum)) * 100 ).toFixed(2).replace(/\.?0+$/, '') : 0 }}%</td>
 		<td class="center">{{ data['contact_phone'] && data['contact_phone']}}</td>
 		<td class="center">{{ booleanArr.find(el => el.value === data.isExpertSeen).name }}</td>
 		<td class="center">{{ booleanArr.find(el => el.value === data.isWgSeen).name }}</td>

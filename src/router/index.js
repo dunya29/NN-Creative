@@ -104,7 +104,7 @@ router.beforeEach(async (to, from) => {
             return {
                 path: '/login'
             }
-        } 
+        }
     }
 });
 router.afterEach((to) => {

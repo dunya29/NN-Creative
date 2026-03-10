@@ -10,6 +10,7 @@ export const useTableModule = (userRole = false, fetchItems = false) => {
 	const filters = ref({})
 	const isMounted = ref(false)
 	const count = ref(null)
+	const wavesLoading = ref(false)
 	const storeCommon = useCommonStore()
 	if (route.name === 'notifications') {
 		filters.value = {
@@ -27,6 +28,7 @@ export const useTableModule = (userRole = false, fetchItems = false) => {
 					...filters.value,
 					wave: '',
 					direction: '',
+					year: "",
 					page: 1,
 					sortBy: '-id'
 				}
@@ -67,29 +69,30 @@ export const useTableModule = (userRole = false, fetchItems = false) => {
 			isWgSeen: "",
 			isExpertSeen: "",
 			page: 1,
+			year: "",
+			sortBy: '-id'
+		}
+	} else if (route.name === 'waves') {
+		filters.value = {
+			year: "",
 			sortBy: '-id'
 		}
 	}
 	const searchAll = ['title', 'author', 'query']
 	const queryParams = ref({})
-	const locationSearch = ref(0)
+	const locationSearch = ref(0)//фильтр внутри таблицы
 	const params = computed(() => {
 		let search = {}
-		queryParams.value = {}
-		locationSearch.value = 0
 		Object.entries(filters.value).forEach(item => {
 			if (String(item[1]).length) {
-				if (!['year', 'query', 'page', 'sortBy'].includes(item[0])) {
-					locationSearch.value++
-				}
-				queryParams.value[item[0]] = item[1]
 				search[item[0]] = searchAll.includes(item[0])
 					? '*' + item[1]
 					: item[1]
 			}
 		})
-		search.limit = limit
-		queryParams.value.limit = limit
+		if (filters.value.page) {
+			search.limit = limit
+		}
 		return search
 	})
 	const waves = ref([])
@@ -137,54 +140,94 @@ export const useTableModule = (userRole = false, fetchItems = false) => {
 	}
 	const yearOnChange = value => {
 		filters.value.year = value
+		if (filters.value.wave) {
+			filters.value.wave = ""
+		}
 		setPage(1)
 	}
 	const waveOnChange = (undefined, value) => {
 		filters.value.wave = value
 		setPage(1)
 	}
-	const fetchYears = async () => {
+	const fetchYears = async (userRole) => {
 		try {
-			const { data } = await projectsApi.getYears()
-			years.value = [...data]
+			if (route.name === 'projects' && ['expert', 'expertSpecComp'].includes(userRole)) {
+				const { data } = await projectsApi.getExpertYears()
+				years.value = [...data]
+			} else {
+				const data = await storeCommon.getYears()
+				years.value = [...data]
+			}
 		} catch (err) {
 			console.log(err)
 		}
 	}
 	const fetchWaves = async () => {
 		try {
-			const { data } = await wavesApi.getItems()
-			waves.value = [...data]
+			wavesLoading.value = true
+			const { data } = await wavesApi.getItems({
+				year: filters.value.year,
+				sortBy: '-id'
+			})
+			const wavesData = Array.isArray(data) ? data[0] : data
+			waves.value = wavesData ? [...wavesData.waves] : []
 		} catch (err) {
 			console.log(err)
+		} finally {
+			wavesLoading.value = false
 		}
 	}
 	const setPage = val => {
-		filters.value.page = val
+		if (filters.value.page) {
+			filters.value.page = val
+		}
 	}
 	const checkSortParam = param => {
 		return filters.value.sortBy === param ? true : false
 	}
 	onBeforeMount(async () => {
-		if (window.location.search && ['projects', 'search', 'register'].includes(route.name)) {
+		if (window.location.search && ['projects', 'search', 'register', 'waves'].includes(route.name)) {
 			let query = Object.entries(route.query)
 			setQuery(query)
 		}
-		if (['projects'].includes(route.name) && userRole === 'manager') {
-			await fetchYears()
+		if (['waves', 'register'].includes(route.name) || (['projects'].includes(route.name) && ['manager', 'expert', 'expertSpecComp'].includes(userRole))) {
+			await fetchYears(userRole)
 			if (!filters.value.year && years.value.length) {
 				filters.value.year = years.value[0].value
 			}
 		}
-		if (['projects', 'search'].includes(route.name) && ['manager', 'expert', 'expertSpecComp'].includes(userRole) || ['register'].includes(route.name)) {
-			fetchWaves()
+		if (['projects', 'search'].includes(route.name) && ['manager', 'expert', 'expertSpecComp'].includes(userRole) || ['register', 'waves'].includes(route.name)) {
+			await fetchWaves()
 		}
 		count.value = await fetchItems()
 		isMounted.value = true
 	})
+	const oldYear = ref(null)
 	watch(
 		() => filters.value,
-		() => {
+		async () => {
+			if (isMounted.value) {
+				if (oldYear.value !== filters.value.year) {
+					oldYear.value = filters.value.year
+					await fetchWaves()
+				}
+			}
+			let qp = {}
+			let locS = 0
+			Object.entries(filters.value).forEach(item => {
+				if (String(item[1]).length) {
+					if (!['year', 'query', 'page', 'sortBy'].includes(item[0])) {
+						locS++
+					}
+					qp[item[0]] = item[1]
+				}
+			})
+			if (filters.value.page) {
+				qp.limit = limit
+			}
+			queryParams.value = qp
+			locationSearch.value = locS
+
 			if (isMounted.value) {
 				fetchItems()
 			}
@@ -198,5 +241,5 @@ export const useTableModule = (userRole = false, fetchItems = false) => {
 			}
 		},
 		{ deep: true })
-	return { isMounted, years, filters, params, queryParams, locationSearch, filterWavesArr, filterStatusArr, filterDirectionArr, filterBooleanArr, setQuery, statusOnChange, directionOnChange, setOrder, expertSeenOnChange, wgSeenOnChange, yearOnChange, waveOnChange, setPage, checkSortParam }
+	return { isMounted, wavesLoading, waves, years, filters, params, queryParams, locationSearch, filterWavesArr, filterStatusArr, filterDirectionArr, filterBooleanArr, setQuery, statusOnChange, directionOnChange, setOrder, expertSeenOnChange, wgSeenOnChange, yearOnChange, waveOnChange, setPage, checkSortParam, fetchWaves }
 }

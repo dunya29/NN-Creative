@@ -153,7 +153,7 @@
 							</div>
 						</div>
 						<div class="page-content" v-else-if="item.type === 'html'" v-html="projectItem[item.translitName]"></div>
-						<p v-else-if="item.translitName === 'coFinancingPercent'">{{ projectItem.coFinancing && projectItem.sum ? (100 * projectItem.coFinancing / projectItem.sum).toFixed(2).replace(/\.?0+$/, '') : 0 }}%</p>
+						<p v-else-if="item.translitName === 'coFinancingPercent'">{{ projectItem.coFinancing && projectItem.sum ? ((projectItem.coFinancing / (+projectItem.sum + +projectItem.coFinancing)) * 100).toFixed(2).replace(/\.?0+$/, '') : 0 }}%</p>
 						<div class="page-content" v-else>
 							<p v-if="item.translitName === 'direction'">
 								<template v-if="storeCommon.directionArr.length">

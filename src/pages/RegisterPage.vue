@@ -1,5 +1,5 @@
 <script setup>
-	import { onBeforeMount, provide, ref, watch } from 'vue'
+	import { onBeforeMount, provide, ref } from 'vue'
 	import { useRouter } from 'vue-router'
 	import { registerApi } from '@/api/api'
 	import Search from '@/components/Common/Search.vue'
@@ -19,7 +19,6 @@
 	const registerItems = ref([])
 	const totalCount = ref(null)
 	const loading = ref(false)
-	const registerTable = ref(null)
 	const fetchItems = async () => {
 		try {
 			loading.value = true
@@ -43,6 +42,7 @@
 	}
 	const {
 		isMounted,
+		years,
 		filterWavesArr,
 		filters,
 		params,
@@ -51,6 +51,7 @@
 		filterStatusArr,
 		filterDirectionArr,
 		filterBooleanArr,
+		yearOnChange,
 		setOrder,
 		waveOnChange,
 		statusOnChange,
@@ -72,39 +73,6 @@
 			callback()
 		}
 	}
-	function downloadTable(filename = 'register-table') {
-		const table = registerTable.value
-		let csv = []
-		let rows = []
-		rows.push(table.querySelector('thead tr'))
-		rows.push(...table.querySelectorAll('tbody tr'))
-		console.log(rows)
-		for (let i = 0; i < rows.length; i++) {
-			const row = []
-			const cols = rows[i].querySelectorAll('td, th')
-			for (let j = 0; j < cols.length; j++) {
-				let data = cols[j].innerText.replace(/,/g, ' ').replace(/"/g, '""')
-				row.push('"' + data + '"')
-			}
-			csv.push(row.join(','))
-		}
-		downloadFile(csv.join('\n'), filename + '.csv', 'text/csv')
-	}
-	function downloadFile(data, filename, type) {
-		const blob = new Blob([data], { type: type })
-		if (window.navigator.msSaveOrOpenBlob) {
-			// IE
-			window.navigator.msSaveOrOpenBlob(blob, filename)
-		} else {
-			const a = document.createElement('a')
-			a.href = URL.createObjectURL(blob)
-			a.download = filename
-			document.body.appendChild(a)
-			a.click()
-			document.body.removeChild(a)
-			URL.revokeObjectURL(a.href)
-		}
-	}
 	onBeforeMount(() => {
 		useProjectModule()
 	})
@@ -117,13 +85,16 @@
 				<div class="sec-top">
 					<h1>Реестр</h1>
 				</div>
-				<div v-if="isMounted && !locationSearch && totalCount === 0" class="register-p__empty">
+				<div class="register-p__years" v-if="years && years.length">
+					<button :class="['btn', filters.year == item.value ? 'main-btn' : 'stroke-btn']" v-for="(item, idx) in years" :key="idx" @click="() => yearOnChange(item.value)"><span>{{ item.value }}</span></button>
+				</div>
+				<div v-if="isMounted && !locationSearch && !loading && totalCount === 0" class="register-p__empty">
 					<p>Проектов не найдено</p>
 				</div>
 				<div class="register-p__wrapper" v-else>
-					<div v-if="totalCount === null || loading" class="page-loading loading"></div>
+					<div v-if="!isMounted || loading" class="page-loading loading"></div>
 					<simplebar v-else class="table-block table-block-register">
-						<table ref="registerTable">
+						<table>
 							<thead>
 								<tr>
 									<td class="center pointer item-order" @click="setOrder('id')">
